@@ -30,7 +30,7 @@ class SpikeScan < BLE
   end
 end
 
-log = ARGV[0] || "/Users/bash/dev/src/github.com/bash0C7/thermal-printer/build/logs/scan.log"
+log = ARGV[0] || "/Users/bash/dev/src/github.com/minishibakobo/thermal-printer/build/logs/scan.log"
 timeout_ms = (ARGV[1] || "5000").to_i
 prefix = ARGV[2] || "T02"
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-ROOT=/Users/bash/dev/src/github.com/bash0C7/thermal-printer
+ROOT=/Users/bash/dev/src/github.com/minishibakobo/thermal-printer
 BIN=${BIN:-$ROOT/vendor/R2P2-darwin/build/host/bin/picoruby}
 TAG=${TAG:-terminal-route1}
 LOGS=$ROOT/build/logs

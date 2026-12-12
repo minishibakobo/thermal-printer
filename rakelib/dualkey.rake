@@ -27,7 +27,7 @@ DK_QEMU_BIN = File.join(DK_QEMU_DIR, DK_QEMU_VERSION, "qemu", "bin", "qemu-syste
 DK_RUN_DIR = File.join(ROOT, "build", "dualkey", "run")
 DK_LOG_DIR = File.join(ROOT, "build", "dualkey", "logs")
 DK_MRBC = File.join(DK_VENDOR, "components", "picoruby-esp32", "picoruby", "bin", "mrbc")
-DK_HARNESS = ENV["R2P2_DEV_HARNESS"] || File.expand_path("~/dev/src/github.com/bash0C7/R2P2-dev-harness")
+DK_HARNESS = ENV["R2P2_DEV_HARNESS"] || File.expand_path("~/dev/src/github.com/minishibakobo/R2P2-dev-harness")
 DK_APP_HOLD_S = 45
 DK_GATE_STAMP = File.join(ROOT, "build", "dualkey", "gate.pass")
 

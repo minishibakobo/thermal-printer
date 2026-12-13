@@ -155,7 +155,7 @@ class GattDumpProbe < BLE
   end
 end
 
-log = ARGV[0] || "/Users/bash/dev/src/github.com/bash0C7/thermal-printer/build/logs/gatt-dump.log"
+log = ARGV[0] || "/Users/bash/dev/src/github.com/minishibakobo/thermal-printer/build/logs/gatt-dump.log"
 timeout_ms = (ARGV[1] || "20000").to_i
 prefix = ARGV[2] || "T02"
 

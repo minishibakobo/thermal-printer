@@ -18,7 +18,7 @@
 - picoruby-bleは、公開APIと、上書き用のフックだけで使う。使うコードはgemにあり、内部変数、非公開メソッド、`start`の中身の複製には触れない。
 - `port-darwin`とgemは、commitを固定せず先頭に追従する。`port-darwin`自体の改修が要ると判断したら、手を入れる前にユーザーに相談する。
 - `port-darwin`、R2P2-darwin、stackchan-picorubyなど既存repoの変更は、ユーザーに確認してから行う。
-- PicoRubyとCRubyの差（`rescue`内の裸`raise`、`module_function`、regexpの`|`など）の実測メモは`~/dev/src/github.com/bash0C7/stackchan-picoruby/CLAUDE.md`にある。
+- PicoRubyとCRubyの差（`rescue`内の裸`raise`、`module_function`、regexpの`|`など）の実測メモは`~/dev/src/github.com/minishibakobo/stackchan-picoruby/CLAUDE.md`にある。
 - 画面、クリップボード、プリンターに触る操作（UIテスト、実機印字）は、実行前にユーザーへ、内容、実行する時刻、影響、止め方を伝え、返事を受けてから実行する。許可は、伝えたその1回にだけ効く。再現確認や再印字も、新しい印字として伝える。ユーザーが操作している最中は、UIテストを走らせない。
 
 ## DualKey

@@ -1,8 +1,7 @@
 import Foundation
 
 public enum GHAccountScope {
-    public static let defaultGhqRoot = FileManager.default.homeDirectoryForCurrentUser
-        .appending(path: "ghq/github.com")
+    public static let defaultGhqRoot = URL.homeDirectory.appending(path: "ghq/github.com")
 
     public static func directory(
         for owner: String, ghqRoot: URL = defaultGhqRoot, fileManager: FileManager = .default

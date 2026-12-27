@@ -45,8 +45,8 @@ namespace :check do
   task :send_paths do
     violations = SendPathCheck.violations(ROOT)
     abort "[check] send paths violated:\n  #{violations.join("\n  ")}" unless violations.empty?
-    abort "#{GEM_DIR} not found - run `rake vendor:setup` first" unless Dir.exist?(GEM_DIR)
-    sh "rake", "-C", GEM_DIR, "check:send_paths"
+    abort "#{GEM_DIR} not found - run `rake vendor:gem` first" unless Dir.exist?(GEM_DIR)
+    sh MRUBY_BUILD_ENV, "rake", "-C", GEM_DIR, "check:send_paths"
     puts "[check] send paths ok"
   end
 end

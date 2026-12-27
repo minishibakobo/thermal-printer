@@ -11,23 +11,23 @@ M5Stack Chain DualKey（ESP32-S3）のボタンを押すと、ヒープや稼働
 | `mrbgems/dualkey-link/` | NimBLE の central 接続に、ペアリング、ATT MTU の交換、切断を足す C の mrbgem です。`DualKeyLink.pair`、`exchange_mtu`、`mtu`、`disconnect` を `app.rb` の `LinkTransport` が呼びます。 |
 | `qemu/` | QEMU での確認に使うプローブです。 |
 
-使う gem: [picoruby-debug-probe](https://github.com/bash0C7/picoruby-debug-probe)、[picoruby-text-canvas](https://github.com/bash0C7/picoruby-text-canvas)、[picoruby-phomemo-thermal-printer](https://github.com/bash0C7/picoruby-phomemo-thermal-printer)。`picoruby-debug-probe` と `picoruby-text-canvas` は、このリポジトリと同じ階層に clone します。
+使う gem: [picoruby-debug-probe](https://github.com/minishibakobo/picoruby-debug-probe)、[picoruby-text-canvas](https://github.com/minishibakobo/picoruby-text-canvas)、[picoruby-phomemo-thermal-printer](https://github.com/minishibakobo/picoruby-phomemo-thermal-printer)。どれも `dualkey:setup` が、`vendor.yml` の commit で `vendor/` に取得します。
 
 ## 手順
 
 ```
-mise exec ruby@4.0.5 -- rake vendor:setup
-mise exec ruby@4.0.5 -- rake dualkey:setup        # R2P2-ESP32 を vendor/ にコピーする
-mise exec ruby@4.0.5 -- rake dualkey:qemu_check   # firmware を QEMU で起動し、印字経路と app.rb を確認する
-mise exec ruby@4.0.5 -- rake dualkey:flash        # ボード用に build して焼く（qemu_check の合格が条件）
-mise exec ruby@4.0.5 -- rake dualkey:deploy_app   # storage を消して app.rb を .mrb にし、PicoModem で転送する
-mise exec ruby@4.0.5 -- rake dualkey:wipe         # storage を消す。シェルに戻るときに使う
+bundle install --gemfile dualkey/Gemfile   # 初回だけ。deploy_app が使う serialport を入れる
+rake dualkey:setup        # gem を取得し、R2P2-ESP32 を vendor/ にコピーする
+rake dualkey:qemu_check   # firmware を QEMU で起動し、印字経路と app.rb を確認する
+rake dualkey:flash        # ボード用に build して焼く（qemu_check の合格が条件）
+rake dualkey:deploy_app   # storage を消して app.rb を .mrb にし、PicoModem で転送する
+rake dualkey:wipe         # storage を消す。シェルに戻るときに使う
 ```
 
 - `deploy_app` は `APP=<path>` で別のスクリプトを転送します。
 - 基板は USB の製品名 `USB JTAG/serial debug unit` から探し、`ESPPORT=` で指定できます。PSRAM があるチップには書きません。
 - `qemu_check` は QEMU（`esp_develop_9.2.2_20250817`）を `build/dualkey/qemu/` に取得します。QEMU には Bluetooth コントローラーがないため、BLE を使う経路は実機で確認します。ホストの負荷が高いと QEMU のシェル初期化が 900 秒を超え、`qemu_check` が FAIL になります。負荷を下げて再実行します。
-- `rake test:ruby` の `SUITE=probe`、`SUITE=canvas` で 2 つの gem のテストを実行します。
+- R2P2-ESP32 は、`R2P2_ESP32_SOURCE`（既定 `~/dev/src/github.com/bash0C7/R2P2-ESP32`）の checkout をコピーします。commit は固定していません。コピーした時の commit は `build/dualkey-r2p2-esp32.commit` に残ります。
 
 ## メモリ
 

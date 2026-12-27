@@ -1,10 +1,11 @@
+require "cli_test_helper"
 require 'json'
 
 class ResultFileTest < Picotest::Test
   FIXTURES = ["result_print_ok.json", "result_status_ok.json", "result_not_found.json"]
 
   def fixture_path(name)
-    File.join(ENV["THERMAL_PRINTER_REPO_ROOT"], "test", "fixtures", name)
+    File.join(REPO_ROOT, "test", "fixtures", name)
   end
 
   def read_fixture(name)

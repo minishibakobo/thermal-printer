@@ -178,6 +178,8 @@ Stopped by state: TC_IDLE
 
 ## 8. 作ったもの
 
+`spike/`のcodeと`spike:*`のtaskは、commit `9aa4cf5`にある。
+
 - `Rakefile`（`vendor:setup`、`vm:build`、`vm:build_embed`、`spike:app`、`spike:launcher`）
 - `build_config/darwin-thermal-printer.rb`、`build_config/darwin-thermal-printer-embed.rb`
 - `spike/scan.rb`、`spike/gatt_dump_probe.rb`、`spike/hello.rb`、`spike/stdin_probe.rb`、`spike/terminal-route1.command`

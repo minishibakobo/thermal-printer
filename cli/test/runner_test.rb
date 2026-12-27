@@ -1,10 +1,11 @@
+require "cli_test_helper"
 require 'json'
 
 class RunnerTest < Picotest::Test
   HEX = "0123456789abcdef"
 
   def fixture_path(name)
-    File.join(ENV["THERMAL_PRINTER_REPO_ROOT"], "test", "fixtures", name)
+    File.join(REPO_ROOT, "test", "fixtures", name)
   end
 
   def tmp_path(name, ext)
@@ -318,7 +319,7 @@ class RunnerTest < Picotest::Test
     path = tmp_path("busy3", "json")
     other = PhomemoCLI::Lock.acquire(lock)
     runner(["--status", "--result", path], lock: lock).run
-    fixture = File.join(ENV["THERMAL_PRINTER_REPO_ROOT"], "test", "fixtures", "result_busy.json")
+    fixture = File.join(REPO_ROOT, "test", "fixtures", "result_busy.json")
     assert_equal JSON.parse(File.open(fixture, "r") { |f| f.read }), read_json(path)
     other.release(now_ms: 0)
   end

@@ -128,7 +128,7 @@
   - https://github.com/bash0C7/R2P2-dev-harness
   - https://github.com/bash0C7/picoruby/tree/port-darwin
 - R2P2-darwin は `rake setup` で fork `bash0C7/picoruby` の `port-darwin` を `vendor/picoruby` に clone し（約 1.2GB）、`rake macos:build` で `build/host/bin/picoruby` を作る。`MRUBY_CONFIG=<絶対パス>` で、repo 外の build_config を渡せる。
-- 【ユーザー決定】`port-darwin` は commit を固定せず、**ブランチの先頭に追従する**。R2P2-darwin の `rake setup` は先頭を clone し、`rake refresh` は先頭を fetch する前提にする。
+- 【ユーザー決定】`port-darwin`、R2P2-darwin、gem は **`vendor.yml` の commit に固定する**。上げるのは `rake vendor:update`。
 - `picoruby script.rb args...` で `ARGV` / `ENV` / `$stdin` / `exit(n)` が使える。未処理例外は終了コード 1 になる。
 - 外置き gem は `conf.gem gemdir: "<絶対パス>"` で組み込める。前例は `stackchan-picoruby`。これが「Mac 上の PicoRuby CLI + BLE central + 外置き gem」の完成形なので、ビルドの段取りはこれを手本にする。
 - gem の作法:
@@ -196,7 +196,7 @@
   - 切断パケット `[0x3E,0x01,0x05]` の判定
   - `scan` 後の `pop_and_dispatch` 自前ループ
   - その他の §4.3 の罠
-- picoruby の `port-darwin` は commit を固定せず、ブランチの先頭に追従する。進行中の BLE 共通 API の変更（pr427: `start` のポーリング化、`BLE_push_event` の戻り値変更など）が入っても、影響が `Transport` と `Packet` の中で収まる構造にする。
+- picoruby の `port-darwin` は `vendor.yml` の commit に固定する。上げた時に BLE 共通 API の変更（pr427: `start` のポーリング化、`BLE_push_event` の戻り値変更など）が入っても、影響が `Transport` と `Packet` の中で収まる構造にする。
 
 （ユーザーの綴りは `picoruby-phomeno-thermal-printer` だったが、機種名 Phomemo の誤記と解釈して `phomemo` にする。【Claude の判断】）
 
@@ -695,7 +695,7 @@ thermal-printer/
   test/                          # 外置き gem 用の picotest runner（stackchan / DH 方式）
   app/                           # SwiftUI アプリ（Sources / Tests）
   .claude/skills/<slack-card>/SKILL.md
-  vendor/R2P2-darwin/            # gitignore。rake setup で clone（port-darwin は先頭に追従）
+  vendor/R2P2-darwin/            # gitignore。rake vendor:setup が vendor.yml の commit を取得する
   docs/
     superpowers/specs/           # 本書とモックアップ
     research/                    # 調査報告
@@ -762,7 +762,7 @@ thermal-printer/
 - `mrbgem.rake` は ASCII のみ。
 - `vendor/` は生成物で、commit しない。
 - `port-darwin`、R2P2-darwin、stackchan-picoruby など、既存の repo は直接変えない。変える必要が出たら、ユーザーに確認する。
-- 【ユーザー決定】`port-darwin` はブランチの先頭に追従する。先頭の変更（pr427 の BLE 共通 API 変更など）で壊れたら、直すのは gem の `Transport` と `Packet` の中だけにする。【Claude の判断】`port-darwin` 自体の改修が要ると判断したら、手を入れる前に、その時点でユーザーに相談する。この規律は repo の CLAUDE.md などにも残す。
+- 【ユーザー決定】`port-darwin` は `vendor.yml` の commit に固定する。上げた時に、先の変更（pr427 の BLE 共通 API 変更など）で壊れたら、直すのは gem の `Transport` と `Packet` の中だけにする。【Claude の判断】`port-darwin` 自体の改修が要ると判断したら、手を入れる前に、その時点でユーザーに相談する。この規律は repo の CLAUDE.md などにも残す。
 - picoruby-ble の内部（`@event_queue`、`_event_popped`、`@conn_handle`、パケットの形）に触るコードを、どこにも書かない。公開 API と、上書き用のフックだけを使う。
 - PicoRuby と CRuby の差（`rescue` 内の裸 `raise`、`module_function`、regexp の `|` など）は stackchan の CLAUDE.md に実測メモがある。
 
@@ -775,7 +775,7 @@ thermal-printer/
 3. アプリ → CLI の受け渡しは PBM P4（1bit、384 dot 幅）ファイル。結果は JSON ファイルでも返す。
 4. CLI は `bin/phomemo-print`（sh）→ `picoruby cli/print.rb`。印刷 1 回 = 起動 1 回 = 接続 1 回。常駐 daemon は v1 で作らない。
 5. TCC は M0 で 4 経路を試す。第 4 経路として、アプリが同梱の picoruby を子プロセスで起動する形を加えた。
-6. picoruby-ble は今のまま使う（決め打ちチャンク + sleep）。`port-darwin` 自体に API を足す必要が出たら、その時点でユーザーに相談する（先頭追従はユーザー決定、相談の規律は Claude の判断）。
+6. picoruby-ble は今のまま使う（決め打ちチャンク + sleep）。`port-darwin` 自体に API を足す必要が出たら、その時点でユーザーに相談する（相談の規律は Claude の判断）。
 7. gem は `add_dependency 'picoruby-ble'`。テストは BLE を含まない VM に source を埋め込み、fake を注入する（stackchan 方式）。
 8. skill → アプリは URL スキーム + カード JSON。スキーマは §5.3.5。
 9. 長さの警告は既定 30cm で、設定で変えられる。フッターの警告に加え、印刷時に確認ダイアログを出す。
@@ -848,10 +848,10 @@ thermal-printer/
 2. **macOS で notify にペアリングが要る可能性**（1 実装の報告）: 要るなら、事前確認と完了待ちができないので、何も送らずに `status_unavailable` で止め、初回のペアリングを促す（§6.7）。利用手順に「初回にペアリング」を足すかどうかは M0 で決める。
 3. **TCC**: どの起動経路が通るかは未検証。`open -a` 経路しか通らない場合、CLI の stdout と exit code は使えないので、結果ファイルに頼る。
 4. **picoruby-ble のフロー制御不足**: 決め打ちとペーシングで取りこぼすなら、`port-darwin` の改修が要る（ユーザー確認）。`01 01` が write ごとに来るなら、改修なしで擬似的なフロー制御にできる可能性がある（§8.1 #3）。
-5. **picoruby-ble の共通 API の変更と先頭追従**
-   - 【ユーザー決定】`port-darwin` は先頭に追従する。
+5. **picoruby-ble の共通 API の変更**
+   - 【ユーザー決定】`port-darwin` は `vendor.yml` の commit に固定し、`rake vendor:update` で上げる。
    - 進行中の pr427（`start` の 100ms ポーリング化、`BLE_push_event` の戻り値変更など）が入ると、`@event_queue` や `_event_popped` に直接触る `pop_and_dispatch` 相当のコードは壊れうる。そうしたコードは `ports/darwin` にだけ置き、壊れたときの修正範囲をそこに限る（§5.1）。
-   - 先頭追従なので、ある日ビルドや動作が変わりうる。【Claude の判断】setup / refresh のたびに使った `port-darwin` の commit を記録し、切り分けを速くする。`port-darwin` 自体の改修が要るときはユーザーに相談する。
+   - `port-darwin` 自体の改修が要るときはユーザーに相談する。
 6. **プリンターを壊す危険**: 兄弟機で、未知の `1f 11` 番号の総当たりの後に電源が入らなくなった報告がある。§6.8 の allowlist で防ぐ。builder が「試しに」コマンドを足すことが最大のリスクなので、allowlist のテストで縛る。
 7. **名前 `T02` の別機種**: 別ベンダの機械が同じ名前を名乗る。`ff00` の確認で防ぐ（§6.1）。周りに複数台あると誤接続しうるので、2 台以上見つかったときの扱い（最初の 1 台か、エラーか）は builder が決める。
 8. **自動スリープ**: スリープ中は見つからない。not_found のエラーに手がかりを添える。

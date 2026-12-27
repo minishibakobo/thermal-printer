@@ -5,14 +5,6 @@ ar       = `xcrun --sdk #{platform} --find ar`.strip
 os_min   = ENV["IOS_MIN"] || "17.0"
 min_flag = platform == "iphoneos" ? "-miphoneos-version-min=#{os_min}" : "-mios-simulator-version-min=#{os_min}"
 
-module MRuby
-  class Build
-    def darwin?
-      false
-    end unless method_defined?(:darwin?)
-  end
-end
-
 MRuby::CrossBuild.new(ENV.fetch("IOS_BUILD_NAME", "ios-thermal-printer-sim")) do |conf|
   conf.toolchain :clang
 
@@ -61,9 +53,8 @@ MRuby::CrossBuild.new(ENV.fetch("IOS_BUILD_NAME", "ios-thermal-printer-sim")) do
   conf.gem core: "picoruby-machine"
   conf.gem core: "picoruby-json"
 
-  ble_gemdir = ENV["PICORUBY_BLE_GEMDIR"] || "#{MRUBY_ROOT}/mrbgems/picoruby-ble"
-  conf.cc.include_paths << "#{ble_gemdir}/ports/darwin/ext"
-  conf.gem ble_gemdir
+  conf.cc.include_paths << "#{MRUBY_ROOT}/mrbgems/picoruby-ble/ports/darwin/ext"
+  conf.gem core: "picoruby-ble"
 
   conf.gem gemdir: File.expand_path("../vendor/picoruby-phomemo-thermal-printer", __dir__)
 end

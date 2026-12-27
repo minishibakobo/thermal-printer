@@ -1,0 +1,26 @@
+# vendor/ に取る repo と commit。rake vendor:setup と rake dualkey:setup がこの commit を取り、rake vendor:update が branch の先頭に書き換える
+gem:
+  path: vendor/picoruby-phomemo-thermal-printer
+  source: https://github.com/minishibakobo/picoruby-phomemo-thermal-printer.git
+  branch: main
+  revision: 8878353f166ad1929e7b1d492e8c59c84f2f3496
+r2p2_darwin:
+  path: vendor/R2P2-darwin
+  source: https://github.com/minishibakobo/R2P2-darwin.git
+  branch: main
+  revision: c8a444d2bd0bda625bc9cfcf7d4106d89585aa5e
+picoruby:
+  path: vendor/R2P2-darwin/vendor/picoruby
+  source: https://github.com/bash0C7/picoruby.git
+  branch: port-darwin
+  revision: 3a857172258a91314b92c6bcc6e52c1fb59b4525
+debug_probe:
+  path: vendor/picoruby-debug-probe
+  source: https://github.com/minishibakobo/picoruby-debug-probe.git
+  branch: main
+  revision: 317a227013fc2bebbf03a9c5b89430b643dfff94
+text_canvas:
+  path: vendor/picoruby-text-canvas
+  source: https://github.com/minishibakobo/picoruby-text-canvas.git
+  branch: main
+  revision: 222eb5439c78783cabd46b46b26a4626503b6c78

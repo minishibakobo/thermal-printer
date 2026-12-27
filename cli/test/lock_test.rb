@@ -1,3 +1,4 @@
+require "cli_test_helper"
 class LockClock
   def initialize(now)
     @now = now

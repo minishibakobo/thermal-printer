@@ -16,8 +16,8 @@ end
 namespace :vendor do
   desc "Clone R2P2-darwin (with its picoruby) and the phomemo gem, then record the picoruby and gem commits"
   task :setup do
-    sh "git clone --branch #{R2P2_DARWIN_REF} #{R2P2_DARWIN_REPO} #{RD}" unless Dir.exist?(RD)
-    sh "git clone --branch #{GEM_REF} #{GEM_REPO} #{GEM_DIR}" unless Dir.exist?(GEM_DIR)
+    sh "git", "clone", "--branch", R2P2_DARWIN_REF, R2P2_DARWIN_REPO, RD unless Dir.exist?(RD)
+    sh "git", "clone", "--branch", GEM_REF, GEM_REPO, GEM_DIR unless Dir.exist?(GEM_DIR)
     sh "rake", "-C", RD, "setup"
     record_commit(PICORUBY_SRC, PORT_DARWIN_COMMIT_FILE, "port-darwin")
     record_commit(GEM_DIR, GEM_COMMIT_FILE, "phomemo gem")

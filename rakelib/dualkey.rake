@@ -33,7 +33,7 @@ DK_GATE_STAMP = File.join(ROOT, "build", "dualkey", "gate.pass")
 
 def dk_idf(cmd, heap_kb = DK_HEAP_KB)
   env = %(THERMAL_PRINTER_ROOT="#{ROOT}" R2P2_BUILD_CONFIG="#{DK_BUILD_CONFIG}" USE_BLE=1 PICORB_TASK_STACK_SIZE=16384 HEAP_SIZE=#{heap_kb * 1024})
-  sh %(bash -c '. #{DK_ESP_IDF_EXPORT} && export #{env} && cd #{DK_VENDOR} && #{cmd}')
+  sh "bash", "-c", ". #{DK_ESP_IDF_EXPORT} && export #{env} && cd #{DK_VENDOR} && #{cmd}"
 end
 
 def dk_clean_picoruby_build
@@ -94,7 +94,7 @@ end
 
 def dk_flash_image(out_bin, storage_bin)
   rm_f out_bin
-  sh %(bash -c '. #{DK_ESP_IDF_EXPORT} && cd #{File.join(DK_VENDOR, "build-qemu")} && esptool.py --chip esp32s3 merge_bin -o #{out_bin} --fill-flash-size #{DK_FLASH_SIZE} @flash_args')
+  sh "bash", "-c", ". #{DK_ESP_IDF_EXPORT} && cd #{File.join(DK_VENDOR, "build-qemu")} && esptool.py --chip esp32s3 merge_bin -o #{out_bin} --fill-flash-size #{DK_FLASH_SIZE} @flash_args"
   image = File.binread(storage_bin)
   abort "storage image is #{image.bytesize} bytes, partition is #{DK_STORAGE_SIZE}" unless image.bytesize == DK_STORAGE_SIZE
   File.open(out_bin, "r+b") { |io| io.seek(DK_STORAGE_OFFSET); io.write(image) }
@@ -253,7 +253,7 @@ def dk_board_port
 end
 
 def dk_esptool(port, *args)
-  sh %(bash -c '. #{DK_ESP_IDF_EXPORT} && python -m esptool --chip esp32s3 -p #{port} #{args.join(" ")}')
+  sh "bash", "-c", ". #{DK_ESP_IDF_EXPORT} && python -m esptool --chip esp32s3 -p #{port} #{args.join(" ")}"
 end
 
 def dk_assert_dualkey(port)

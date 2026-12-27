@@ -3,7 +3,7 @@ gem:
   path: vendor/picoruby-phomemo-thermal-printer
   source: https://github.com/minishibakobo/picoruby-phomemo-thermal-printer.git
   branch: main
-  revision: 0cffb0f8a4e4fdb1a827c307c0b4e71c89da88ed
+  revision: 8878353f166ad1929e7b1d492e8c59c84f2f3496
 r2p2_darwin:
   path: vendor/R2P2-darwin
   source: https://github.com/minishibakobo/R2P2-darwin.git
@@ -23,4 +23,4 @@ text_canvas:
   path: vendor/picoruby-text-canvas
   source: https://github.com/minishibakobo/picoruby-text-canvas.git
   branch: main
-  revision: f0e8a398bf85f2b889993b69196ed12c5b6977a2
+  revision: 222eb5439c78783cabd46b46b26a4626503b6c78

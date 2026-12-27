@@ -17,6 +17,7 @@ def vendor_checkout(name)
     sh "git", "-C", dir, "checkout", "--quiet", "--detach", repo["revision"]
   end
   sh "git", "-C", dir, "submodule", "update", "--quiet", "--init", "--recursive", "--depth", "1"
+  sh "git", "-C", dir, "submodule", "foreach", "--quiet", "--recursive", "git clean -ffdxq" if moved
   moved
 end
 

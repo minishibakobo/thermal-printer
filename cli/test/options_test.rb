@@ -1,3 +1,4 @@
+require "cli_test_helper"
 class OptionsTest < Picotest::Test
   def parse(argv, env = {})
     PhomemoCLI::Options.parse(argv, env: env)

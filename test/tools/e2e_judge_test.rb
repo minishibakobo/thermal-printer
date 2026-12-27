@@ -125,6 +125,15 @@ class E2eJudgeTest < Minitest::Test
     assert_equal({ "ANTHROPIC_API_KEY" => nil }, seen[:env])
   end
 
+  def test_capture_sends_the_stdin_and_returns_the_output_the_errors_and_the_status
+    Dir.mktmpdir do |dir|
+      out, err, status = E2eJudge.capture({ "WHO" => "me" }, "sh", "-c", "cat; echo $WHO; pwd -P; echo oops >&2; exit 3",
+                                          stdin_data: "the prompt\n", chdir: dir)
+      assert_equal "the prompt\nme\n#{File.realpath(dir)}\n", out
+      assert_equal ["oops\n", 3], [err, status.exitstatus]
+    end
+  end
+
   def test_run_claude_raises_when_claude_fails
     capture = ->(_env, *_command, **_options) { ["", "no auth\n", Status.new(1)] }
     error = assert_raises(E2eJudge::RunnerError) { E2eJudge.run_claude("p", "/tmp/x", capture: capture) }

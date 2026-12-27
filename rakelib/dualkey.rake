@@ -33,7 +33,7 @@ DK_GATE_STAMP = File.join(ROOT, "build", "dualkey", "gate.pass")
 
 def dk_idf(cmd, heap_kb = DK_HEAP_KB)
   env = %(THERMAL_PRINTER_ROOT="#{ROOT}" R2P2_BUILD_CONFIG="#{DK_BUILD_CONFIG}" USE_BLE=1 PICORB_TASK_STACK_SIZE=16384 HEAP_SIZE=#{heap_kb * 1024})
-  sh "bash", "-c", ". #{DK_ESP_IDF_EXPORT} && export #{env} && cd #{DK_VENDOR} && #{cmd}"
+  sh MRUBY_BUILD_ENV, "bash", "-c", ". #{DK_ESP_IDF_EXPORT} && export #{env} && cd #{DK_VENDOR} && #{cmd}"
 end
 
 def dk_clean_picoruby_build
@@ -109,7 +109,9 @@ end
 
 namespace :dualkey do
   desc "Copy R2P2-ESP32 (BLE lineage) into vendor/ with an APFS clone and let the build config come from outside"
-  task :setup do
+  task setup: "vendor:gem" do
+    vendor_checkout("debug_probe")
+    vendor_checkout("text_canvas")
     abort "#{DK_SOURCE_REPO} not found (set R2P2_ESP32_SOURCE)" unless Dir.exist?(DK_SOURCE_REPO)
     unless Dir.exist?(DK_VENDOR)
       mkdir_p DK_VENDOR
@@ -158,14 +160,17 @@ namespace :dualkey do
     abort "#{header} lacks the USB console" unless File.read(header).include?("#define CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG 1")
   end
 
-  desc "Boot the firmware under QEMU: run the print path with a fake transport, then run app.rb itself"
-  task qemu_check: %i[setup qemu_setup] do
+  desc "Build only the QEMU variant (no run)"
+  task qemu_build: %i[setup qemu_setup] do
     dk_clean_picoruby_build
     rm_rf File.join(DK_VENDOR, "build-qemu")
     qemu_env = %(SDKCONFIG_DEFAULTS="#{DK_QEMU_SDKCONFIG_DEFAULTS}" idf.py -B build-qemu -DSDKCONFIG=build-qemu/sdkconfig)
     dk_idf "#{qemu_env} set-target esp32s3"
     dk_idf "#{qemu_env} -DPICORB_VM=mruby build"
+  end
 
+  desc "Boot the firmware under QEMU: run the print path with a fake transport, then run app.rb itself"
+  task qemu_check: :qemu_build do
     mkdir_p DK_RUN_DIR
     mkdir_p DK_LOG_DIR
     efuse = File.join(DK_RUN_DIR, "efuse.bin")
@@ -194,9 +199,6 @@ namespace :dualkey do
     File.write(DK_GATE_STAMP, dk_tree_digest)
   end
 
-end
-
-namespace :dualkey do
   desc "Run FILE=<script.rb> as /home/app.mrb under QEMU on the existing build-qemu and print the log (SECONDS=60)"
   task :qemu_run do
     source = File.expand_path(ENV.fetch("FILE"))
@@ -218,17 +220,6 @@ namespace :dualkey do
     end
     dk_qemu_run(flash: flash, efuse: efuse, log: log, decide: decide, timeout: seconds + 900)
     puts File.binread(log).sub(/\A.*?Loading app\.mrb/m, "Loading app.mrb")
-  end
-end
-
-namespace :dualkey do
-  desc "Build only the QEMU variant (no run)"
-  task qemu_build: %i[setup qemu_setup] do
-    dk_clean_picoruby_build
-    rm_rf File.join(DK_VENDOR, "build-qemu")
-    qemu_env = %(SDKCONFIG_DEFAULTS="#{DK_QEMU_SDKCONFIG_DEFAULTS}" idf.py -B build-qemu -DSDKCONFIG=build-qemu/sdkconfig)
-    dk_idf "#{qemu_env} set-target esp32s3"
-    dk_idf "#{qemu_env} -DPICORB_VM=mruby build"
   end
 end
 
@@ -257,7 +248,7 @@ def dk_esptool(port, *args)
 end
 
 def dk_assert_dualkey(port)
-  out, status = Open3.capture2e(%(bash -c '. #{DK_ESP_IDF_EXPORT} >/dev/null 2>&1 && python -m esptool --chip esp32s3 -p #{port} chip_id'))
+  out, status = Open3.capture2e("bash", "-c", ". #{DK_ESP_IDF_EXPORT} >/dev/null 2>&1 && python -m esptool --chip esp32s3 -p #{port} chip_id")
   abort "[dualkey] chip_id failed:\n#{out}" unless status.success?
   features = out[/Features:.*/].to_s
   abort "[dualkey] #{port} reports #{features.inspect}; the DualKey has no PSRAM" if features.include?("PSRAM")
@@ -287,15 +278,15 @@ namespace :dualkey do
     mrb = dk_compile_mrb(ENV["APP"] ? File.expand_path(ENV["APP"]) : DK_APP, File.join(DK_RUN_DIR, "app.mrb"))
     Rake::Task["dualkey:wipe"].invoke
     pmput = File.join(DK_HARNESS, "tools", "esp32", "pmput.rb")
-    sh({"BUNDLE_GEMFILE" => DK_PICOMODEM_GEMFILE}, "bundle", "exec", RbConfig.ruby, pmput, mrb, "/home/app.mrb", port)
+    sh MRUBY_BUILD_ENV.merge("BUNDLE_GEMFILE" => DK_PICOMODEM_GEMFILE), "bundle", "exec", RbConfig.ruby, pmput, mrb, "/home/app.mrb", port
   end
 end
 
 def dk_tree_digest
   files = Dir[File.join(DK_ROOT, "firmware", "*"), File.join(DK_ROOT, "build_config", "*"),
               File.join(DK_ROOT, "mrbgems", "**", "*"),
-              File.join(ROOT, "..", "picoruby-debug-probe", "mrblib", "**", "*.rb"),
-              File.join(ROOT, "..", "picoruby-text-canvas", "mrblib", "**", "*.rb"),
+              File.join(ROOT, "vendor", "picoruby-debug-probe", "mrblib", "**", "*.rb"),
+              File.join(ROOT, "vendor", "picoruby-text-canvas", "mrblib", "**", "*.rb"),
               File.join(GEM_DIR, "mrblib", "**", "*.rb")].select { |f| File.file?(f) }.sort
   Digest::SHA256.hexdigest(files.map { |f| "#{f}\n#{File.binread(f)}" }.join("\0"))
 end
@@ -303,14 +294,4 @@ end
 def dk_require_gate_stamp
   stamp = File.exist?(DK_GATE_STAMP) ? File.read(DK_GATE_STAMP) : nil
   abort "[dualkey] no QEMU gate pass for this tree - run `rake dualkey:qemu_check` first" unless stamp == dk_tree_digest
-end
-
-namespace :dualkey do
-  desc "Record the current tree as gate-passed from build/dualkey/logs/qemu_check.out (exit=0 and both runs PASS)"
-  task :gate_stamp do
-    out = File.read(File.join(DK_LOG_DIR, "qemu_check.out"))
-    ok = out.include?("probe PASS") && out.include?("app PASS") && out.match?(/^exit=0$/)
-    abort "[dualkey] qemu_check.out does not show a full pass" unless ok
-    File.write(DK_GATE_STAMP, dk_tree_digest)
-  end
 end

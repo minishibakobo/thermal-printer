@@ -1,4 +1,3 @@
-require "open3"
 require "tmpdir"
 
 module E2eJudge
@@ -47,16 +46,20 @@ module E2eJudge
      "--permission-mode", "dontAsk", "--no-session-persistence", "--disable-slash-commands"]
   end
 
+  # Files and not Open3 with stdin_data:, which picorake does not have
+  def self.capture(env, *command, stdin_data:, chdir:)
+    Dir.mktmpdir("e2e-judge-io-") do |dir|
+      input, output, error = %w[in out err].map { |name| File.join(dir, name) }
+      File.write(input, stdin_data)
+      system(env, *command, in: input, out: output, err: error, chdir: chdir)
+      [File.read(output), File.read(error), $?]
+    end
+  end
+
   def self.run_claude(prompt, png_dir, capture: nil)
+    capture ||= ->(*command, **options) { E2eJudge.capture(*command, **options) }
     Dir.mktmpdir("e2e-judge-") do |cwd|
-      env = { "ANTHROPIC_API_KEY" => nil }
-      command = claude_command(png_dir)
-      stdout, stderr, status =
-        if capture
-          capture.call(env, *command, stdin_data: prompt, chdir: cwd)
-        else
-          Open3.capture3(env, *command, stdin_data: prompt, chdir: cwd)
-        end
+      stdout, stderr, status = capture.call({ "ANTHROPIC_API_KEY" => nil }, *claude_command(png_dir), stdin_data: prompt, chdir: cwd)
       raise RunnerError, "claude exited #{status.exitstatus}: #{stderr.strip}" unless status.success?
       stdout
     end

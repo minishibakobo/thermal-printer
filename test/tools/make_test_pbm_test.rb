@@ -96,25 +96,25 @@ class MakeTestPbmTest < Minitest::Test
   end
 
   def test_grid_has_four_dot_wide_lines_every_ten_millimetres
-    assert_equal [1, 1, 1, 1, 0], (80..84).map { |x| pixel(grid, x, 10) }
+    assert_equal([1, 1, 1, 1, 0], (80..84).map { |x| pixel(grid, x, 10) })
     assert_equal "\xff".b * 48, row(grid, 83)
     assert_equal "\xff".b * 48, row(grid, 84)
   end
 
   def test_grid_marks_the_head_centre_with_a_four_dot_line
-    assert_equal [0, 1, 1, 1, 1, 0], (189..194).map { |x| pixel(grid, x, 30) }
+    assert_equal([0, 1, 1, 1, 1, 0], (189..194).map { |x| pixel(grid, x, 30) })
   end
 
   def test_grid_has_a_downward_arrow_under_the_top_bar_pointing_at_the_centre_line
-    assert_equal [0, 1, 1, 0], [183, 184, 199, 202].map { |x| pixel(grid, x, 5) }
-    assert_equal [1, 1], [191, 192].map { |x| pixel(grid, x, 12) }
-    assert_equal [0, 1, 1, 0], [186, 187, 196, 197].map { |x| pixel(grid, x, 8) }
+    assert_equal([0, 1, 1, 0], [183, 184, 199, 202].map { |x| pixel(grid, x, 5) })
+    assert_equal([1, 1], [191, 192].map { |x| pixel(grid, x, 12) })
+    assert_equal([0, 1, 1, 0], [186, 187, 196, 197].map { |x| pixel(grid, x, 8) })
   end
 
   def test_grid_has_an_upward_arrow_above_the_bottom_bar_pointing_at_the_centre_line
-    assert_equal [0, 1, 1, 0], [183, 184, 199, 202].map { |x| pixel(grid, x, 82) }
-    assert_equal [1, 1], [191, 192].map { |x| pixel(grid, x, 75) }
-    assert_equal [0, 1, 1, 0], [186, 187, 196, 197].map { |x| pixel(grid, x, 79) }
+    assert_equal([0, 1, 1, 0], [183, 184, 199, 202].map { |x| pixel(grid, x, 82) })
+    assert_equal([1, 1], [191, 192].map { |x| pixel(grid, x, 75) })
+    assert_equal([0, 1, 1, 0], [186, 187, 196, 197].map { |x| pixel(grid, x, 79) })
   end
 
   def test_ruler_is_20mm

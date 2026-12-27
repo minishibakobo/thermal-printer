@@ -4,7 +4,7 @@ Phomemo T02感熱プリンターに、Mac、iPhone、DualKeyからBLEで印字�
 
 - Macアプリ（SwiftUI）が、カード、Markdown、写真、QRコードなどを幅384 dotの白黒ビットマップに組み、紙の実寸でプレビューします。
 - 印字は、アプリが同梱のPicoRuby CLI `phomemo-print`を子プロセスで起動して行います。CLIは単独でも使えます。
-- プリンターの制御はmrbgem [picoruby-phomemo-thermal-printer](https://github.com/bash0C7/picoruby-phomemo-thermal-printer)にあります。
+- プリンターの制御はmrbgem [picoruby-phomemo-thermal-printer](https://github.com/minishibakobo/picoruby-phomemo-thermal-printer)にあります。
 - iPhoneアプリ（`ios/`）は、同じgemとCLIをmruby VMに入れて印字します。
 - `dualkey/`は、M5Stack Chain DualKeyのボタンでデバッグ情報をT02に印字します。
 
@@ -12,8 +12,9 @@ Phomemo T02感熱プリンターに、Mac、iPhone、DualKeyからBLEで印字�
 
 ## 必要なもの
 
-- macOS 27以降、Xcode、xcodegen（`/opt/homebrew/bin/xcodegen`）、mise
-- Ruby 4.0.5。入っていなければ、repoのルートで`mise install`を実行します
+- macOS 27以降、Xcode、xcodegen（`/opt/homebrew/bin/xcodegen`）
+- CRuby（版は`.ruby-version`）
+- PicoRuby 4.1.0と[`pico`](https://github.com/minishibakobo/picoruby-selfhost)（CLIのテストに使います）
 - Phomemo T02
 - GitHubのカードには、認証済みの`gh`
 - 要約には、Apple Intelligence
@@ -21,16 +22,16 @@ Phomemo T02感熱プリンターに、Mac、iPhone、DualKeyからBLEで印字�
 
 ## セットアップ
 
-repoのルートで実行します。
+repoのルートで実行します。`rake`の代わりに[`picorake`](https://github.com/minishibakobo/picorake)でも、同じtaskが動きます。
 
 ```
-mise exec ruby@4.0.5 -- rake vendor:setup
-mise exec ruby@4.0.5 -- rake vm:build
+rake vendor:setup
+rake vm:build
 ```
 
-`vendor:setup`が[R2P2-darwin](https://github.com/bash0C7/R2P2-darwin)、[port-darwin](https://github.com/bash0C7/picoruby/tree/port-darwin)ブランチのpicoruby、gemを`vendor/`に取得し、使ったport-darwinとgemのcommitを`build/port-darwin.commit`と`build/phomemo-gem.commit`に記録します。`vm:build`が製品のpicoruby VMを`vendor/R2P2-darwin/build/host/bin/picoruby`に作ります。
+`vendor:setup`が[R2P2-darwin](https://github.com/minishibakobo/R2P2-darwin)、[port-darwin](https://github.com/bash0C7/picoruby/tree/port-darwin)ブランチのpicoruby、gemを、`vendor.yml`に書いたcommitで`vendor/`に取得します。`vm:build`が製品のpicoruby VMを`vendor/R2P2-darwin/build/host/bin/picoruby`に作ります。
 
-port-darwinとgemの先頭に上げるときは、`vendor:refresh`を流します。commitを記録し直してビルド済みのVMを消すので、続けて`vm:build`を流します。
+版を上げるときは、`rake vendor:update`を流します。`vendor.yml`の全部のcommitをブランチの先頭に書き換えて取得し、ビルド済みのVMを消すので、続けて`vm:build`とテストを流し、`vendor.yml`をcommitします。
 
 初めて印字するときは、macOSのBluetooth許可と、T02とのペアリング確認が出ます。どちらも許可します。
 
@@ -90,8 +91,8 @@ T02が見つからないときは、電源ボタンを押して起こし、公�
 ## アプリ
 
 ```
-mise exec ruby@4.0.5 -- rake app:build
-mise exec ruby@4.0.5 -- rake app:install
+rake app:build
+rake app:install
 ```
 
 `app:build`が`build/app/stage/ThermalPrinter.app`を作り、`app:install`が`~/Applications/ThermalPrinter.app`に置きます。アプリはpicoruby、BLEのdylib、CLIのソースを同梱するので、置いたアプリだけで印字できます。
@@ -136,9 +137,9 @@ mise exec ruby@4.0.5 -- rake app:install
 ## iPhoneアプリ
 
 ```
-mise exec ruby@4.0.5 -- rake ios:all
-mise exec ruby@4.0.5 -- rake ios:device:check
-mise exec ruby@4.0.5 -- rake ios:device:all
+rake ios:all
+rake ios:device:check
+rake ios:device:all
 ```
 
 リマインダーの読み込みとリストでの絞り込み、テキストと画像の貼り付け、ファイルと写真のピッカー、markdownの描画、要約、プレビュー、印刷、チェキモードを備えます。T02への印字は、iPhone実機で行います。
@@ -164,10 +165,10 @@ mise exec ruby@4.0.5 -- rake ios:device:all
 M5Stack Chain DualKey（ESP32-S3）のボタンを押すと、ヒープや稼働時間などのデバッグ情報をT02に印字します。
 
 ```
-mise exec ruby@4.0.5 -- rake dualkey:setup
-mise exec ruby@4.0.5 -- rake dualkey:qemu_check
-mise exec ruby@4.0.5 -- rake dualkey:flash
-mise exec ruby@4.0.5 -- rake dualkey:deploy_app
+rake dualkey:setup
+rake dualkey:qemu_check
+rake dualkey:flash
+rake dualkey:deploy_app
 ```
 
 firmwareは`dualkey:qemu_check`の合格後だけ`dualkey:flash`で焼けます。`app.rb`は`dualkey:deploy_app`で何度でも転送できます。前提と手順は`dualkey/README.md`にあります。
@@ -175,20 +176,23 @@ firmwareは`dualkey:qemu_check`の合格後だけ`dualkey:flash`で焼けます�
 ## テスト
 
 ```
-mise exec ruby@4.0.5 -- rake test
-mise exec ruby@4.0.5 -- rake test:unit
-mise exec ruby@4.0.5 -- rake test:integration
-FILTER=options mise exec ruby@4.0.5 -- rake test:ruby
-mise exec ruby@4.0.5 -- rake app:test
-mise exec ruby@4.0.5 -- rake test:e2e
-mise exec ruby@4.0.5 -- rake app:uitest
-GITHUB_URL=<issueのURL> GITHUB_EXPECT_ROW=<カード行の文字> mise exec ruby@4.0.5 -- rake app:uitest:github
+bundle install       # 初回だけ。RuboCopを.bundle/gemsに入れる
+rake test
+rake test:portable
+rake test:unit
+rake test:integration
+FILTER=options rake test:ruby
+rake app:test
+rake test:e2e
+rake app:uitest
+GITHUB_URL=<issueのURL> GITHUB_EXPECT_ROW=<カード行の文字> rake app:uitest:github
 ```
 
 - `rake test`は、単体と結合の両方を実行します。
-- `rake test:unit`は、CLIのpicotest、CRubyのツールのテスト、送信経路の検査（`rake check:send_paths`）、Swiftの単体テストを実行します。gemの単体テストは、gemのrepoで実行します。
-- `rake test:integration`は、製品VMを使うCRubyのテストとSwiftの結合テストを実行します。製品VMは`rake vm:build`で作ります。
-- `FILTER`（ファイル名の一部）で、picotestを絞り込めます。
+- `rake test:portable`は、単体のうちMacでなくても動く物を実行します。CLIのpicotest、CRubyのツールのテスト、RuboCopのLint、送信経路の検査（`rake check:send_paths`）です。要る物は`rake vendor:gem`が取得します。
+- `rake test:unit`は、`test:portable`の物とSwiftの単体テストを並べて実行します。gemの単体テストは、gemのrepoで実行します。
+- `rake test:integration`は、製品VMを使うCRubyのテストとSwiftの結合テストを並べて実行します。製品VMは`rake vm:build`で作ります。
+- `test:ruby`は、`cli/`を`pico`のprojectとして、`cli/pico.lock`のPicoRubyで実行します。`FILTER`（ファイル名の一部）で絞り込めます。
 - `rake app:test`は、`app/Core`のSwiftテストを結合も含めて全部実行します。
 - `rake test:e2e`は、カードのfixtureからCLIのプレビューPNGを作り、`claude -p`が期待（`test/e2e/preview/`）と照らして判定します。トークンを使うので、`rake test`には含まれません。成果物は`build/e2e/preview/`に残ります。
 - `rake app:uitest`は、偽のCLIでアプリを操作するUIテストです。画面とクリップボードを使います。

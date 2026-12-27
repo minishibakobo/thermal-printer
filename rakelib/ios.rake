@@ -14,7 +14,7 @@ end
 
 def ios_rake(task, sdk = "iphonesimulator", extra = {})
   abort "#{RD} not found - run `rake vendor:setup` first" unless Dir.exist?(RD)
-  sh ios_env(sdk).merge(extra), "rake", "-C", RD, "ios:app:#{task}"
+  sh MRUBY_BUILD_ENV.merge(ios_env(sdk), extra), "rake", "-C", RD, "ios:app:#{task}"
 end
 
 namespace :ios do

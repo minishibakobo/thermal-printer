@@ -1,3 +1,4 @@
+require "cli_test_helper"
 require 'json'
 
 class HolderTest < Picotest::Test

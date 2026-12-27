@@ -12,7 +12,7 @@ class DryRunPngTest < Minitest::Test
   SIGNATURE = "\x89PNG\r\n\x1a\n".b
 
   def setup
-    skip "product VM not built (run rake vm:build): #{VM}" unless File.executable?(VM)
+    flunk "product VM not built (run rake vm:build): #{VM}" unless File.executable?(VM)
   end
 
   def tall_pbm(rows)

@@ -7,3 +7,6 @@ app/ThermalPrinter.xcodeproj
 .build
 ios/Vendor/
 ios/ThermalPrinterPhone.xcodeproj
+/.bundle/gems/
+/cli/.pico/
+/dualkey/.bundle/gems/
